@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Auth App</title>
+</head>
+<body>
+
+  <h2>Register</h2>
+  <input id="regUser" placeholder="Username">
+  <input id="regPass" type="password" placeholder="Password">
+  <button onclick="register()">Register</button>
+
+  <h2>Login</h2>
+  <input id="logUser" placeholder="Username">
+  <input id="logPass" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+
+  <h2>Profile</h2>
+  <button onclick="getProfile()">Get Profile</button>
+
+  <pre id="output"></pre>
+
+<script>
+const API = "http://localhost:3000";
+
+// REGISTER
+async function register() {
+  const res = await fetch(API + "/auth/register", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      username: regUser.value,
+      password: regPass.value
+    })
+  });
+
+  document.getElementById("output").innerText = await res.text();
+}
+
+// LOGIN
+async function login() {
+  const res = await fetch(API + "/auth/login", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      username: logUser.value,
+      password: logPass.value
+    })
+  });
+
+  const data = await res.json();
+  localStorage.setItem("token", data.token);
+
+  document.getElementById("output").innerText = JSON.stringify(data);
+}
+
+// PROFILE (protected)
+async function getProfile() {
+  const token = localStorage.getItem("token");
+
+  const res = await fetch(API + "/profile", {
+    headers: {
+      "Authorization": "Bearer " + token
+    }
+  });
+
+  document.getElementById("output").innerText = await res.text();
+}
+</script>
+
+</body>
+</html>
